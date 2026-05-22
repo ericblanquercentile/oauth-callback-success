@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>OAuth Callback</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+      .container {
+        text-align: center;
+      }
+      .spinner {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 4px solid white;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="success-container">
+      <div class="spinner"></div>
+      <p>Authentication successful!</p>
+      <p>Closing window...</p>
+    </div>
+    <div class="container hidden" id="failure-container">
+      <p>&#10060; Authentication failed or cancelled</p>
+      <p>Closing window...</p>
+    </div>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const googleLinked = urlParams.get("google_linked") === "success";
+      const microsoftLinked = urlParams.get("microsoft_linked") === "success";
+
+      if (googleLinked || microsoftLinked) {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({
+            type: "oauth_success",
+            provider: googleLinked ? "google" : "microsoft",
+          }, "*");
+        }
+
+        setTimeout(() => {
+          window.close();
+        }, 1000);
+      } else {
+        document.getElementById("success-container").classList.add("hidden");
+        document.getElementById("failure-container").classList.remove("hidden");
+        setTimeout(() => {
+          window.close();
+        }, 2000);
+      }
+    </script>
+  </body>
+</html>
