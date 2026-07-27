@@ -56,14 +56,20 @@
           success: "Authentication successful!",
           failure: "Authentication failed or cancelled",
           close: "You can close this window.",
-          notice: "If you use the myIstra Desktop application (multi), quit it and start it again so that the account is taken into account.",
+          notice: [
+            "If you use the myIstra Desktop application (multi),",
+            "quit it and start it again so that the account is taken into account.",
+          ],
         },
         fr: {
           title: "Retour d'authentification",
           success: "Authentification réussie !",
           failure: "Authentification échouée ou annulée",
           close: "Vous pouvez fermer cette fenêtre.",
-          notice: "Si vous utilisez l'application myIstra Desktop (multi), quittez-la puis relancez-la pour que le compte soit pris en compte.",
+          notice: [
+            "Si vous utilisez l'application myIstra Desktop (multi),",
+            "quittez-la puis relancez-la pour que le compte soit pris en compte.",
+          ],
         },
       };
 
@@ -76,7 +82,13 @@
       document.getElementById("failure-title").textContent = texts.failure;
       document.getElementById("success-close").textContent = texts.close;
       document.getElementById("failure-close").textContent = texts.close;
-      document.getElementById("success-notice").textContent = texts.notice;
+      const noticeElement = document.getElementById("success-notice");
+      texts.notice.forEach((line, index) => {
+        if (index > 0) {
+          noticeElement.appendChild(document.createElement("br"));
+        }
+        noticeElement.appendChild(document.createTextNode(line));
+      });
 
       const urlParams = new URLSearchParams(window.location.search);
       const googleLinked = urlParams.get("google_linked") === "success";
