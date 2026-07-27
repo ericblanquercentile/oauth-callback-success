@@ -42,15 +42,40 @@
   <body>
     <div class="container" id="success-container">
       <div class="spinner"></div>
-      <p>Authentication successful!</p>
-      <p>Closing window...</p>
+      <p id="success-title"></p>
+      <p id="success-close"></p>
     </div>
     <div class="container hidden" id="failure-container">
-      <p>&#10060; Authentication failed or cancelled</p>
-      <p>Closing window...</p>
+      <p id="failure-title"></p>
+      <p id="failure-close"></p>
     </div>
 
     <script>
+      const TRANSLATIONS = {
+        en: {
+          title: "OAuth Callback",
+          success: "Authentication successful!",
+          failure: "❌ Authentication failed or cancelled",
+          close: "You can close this window.",
+        },
+        fr: {
+          title: "Retour d'authentification",
+          success: "Authentification réussie !",
+          failure: "❌ Authentification échouée ou annulée",
+          close: "Vous pouvez fermer cette fenêtre.",
+        },
+      };
+
+      const language = (navigator.language || "en").slice(0, 2).toLowerCase();
+      const texts = TRANSLATIONS[language] || TRANSLATIONS.en;
+
+      document.documentElement.lang = TRANSLATIONS[language] ? language : "en";
+      document.title = texts.title;
+      document.getElementById("success-title").textContent = texts.success;
+      document.getElementById("failure-title").textContent = texts.failure;
+      document.getElementById("success-close").textContent = texts.close;
+      document.getElementById("failure-close").textContent = texts.close;
+
       const urlParams = new URLSearchParams(window.location.search);
       const googleLinked = urlParams.get("google_linked") === "success";
       const microsoftLinked = urlParams.get("microsoft_linked") === "success";
