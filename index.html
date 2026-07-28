@@ -62,7 +62,7 @@
           ],
           missingContactsScope: [
             "Access to your contacts was not granted.",
-            "Sign in again and tick the contacts permission.",
+            "Sign in again and accept access to your contacts.",
           ],
         },
         fr: {
@@ -76,7 +76,7 @@
           ],
           missingContactsScope: [
             "L'accès à vos contacts n'a pas été autorisé.",
-            "Relancez la connexion et cochez la permission contacts.",
+            "Relancez la connexion et acceptez l'accès à vos contacts.",
           ],
         },
       };
@@ -84,9 +84,38 @@
       const MISSING_CONTACTS_SCOPE_ERROR = "missing_contacts_scope";
       const CLOSE_DELAY_MS = 2000;
       const CLOSE_DELAY_WITH_MESSAGE_MS = 8000;
+      const WINDOW_CONTENT_WIDTH_PX = 540;
+      const WINDOW_VERTICAL_MARGIN_PX = 32;
+      const WINDOW_RESIZE_FALLBACK_MS = 150;
 
       const language = (navigator.language || "en").slice(0, 2).toLowerCase();
       const texts = TRANSLATIONS[language] || TRANSLATIONS.en;
+
+      function resizeWindowToContentHeight(container, width, chromeHeight) {
+        const contentHeight = Math.ceil(container.getBoundingClientRect().height);
+        const height = Math.min(
+          contentHeight + WINDOW_VERTICAL_MARGIN_PX * 2 + chromeHeight,
+          screen.availHeight,
+        );
+        window.resizeTo(width, height);
+      }
+
+      function fitWindowToContent(container) {
+        if (!window.opener) {
+          return;
+        }
+        try {
+          const chromeWidth = window.outerWidth - window.innerWidth;
+          const chromeHeight = window.outerHeight - window.innerHeight;
+          const width = Math.min(WINDOW_CONTENT_WIDTH_PX + chromeWidth, screen.availWidth);
+          const applyHeight = () => resizeWindowToContentHeight(container, width, chromeHeight);
+          window.resizeTo(width, window.outerHeight);
+          window.addEventListener("resize", applyHeight, { once: true });
+          setTimeout(applyHeight, WINDOW_RESIZE_FALLBACK_MS);
+        } catch (ex) {
+          window.console.warn("Unable to resize the callback window", ex);
+        }
+      }
 
       function renderLines(element, lines) {
         element.textContent = "";
@@ -123,11 +152,13 @@
           window.close();
         }, 1000);
       } else {
+        const failureContainer = document.getElementById("failure-container");
+        document.getElementById("success-container").classList.add("hidden");
+        failureContainer.classList.remove("hidden");
         if (missingContactsScope) {
           renderLines(document.getElementById("failure-title"), texts.missingContactsScope);
+          fitWindowToContent(failureContainer);
         }
-        document.getElementById("success-container").classList.add("hidden");
-        document.getElementById("failure-container").classList.remove("hidden");
         setTimeout(() => {
           window.close();
         }, missingContactsScope ? CLOSE_DELAY_WITH_MESSAGE_MS : CLOSE_DELAY_MS);
