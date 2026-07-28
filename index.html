@@ -81,6 +81,7 @@
         },
       };
 
+      const DEFAULT_LANGUAGE = "en";
       const MISSING_CONTACTS_SCOPE_ERROR = "missing_contacts_scope";
       const CLOSE_DELAY_MS = 2000;
       const CLOSE_DELAY_WITH_MESSAGE_MS = 8000;
@@ -91,11 +92,11 @@
       const urlParams = new URLSearchParams(window.location.search);
 
       function resolveLanguage() {
-        const requested = urlParams.get("lang");
-        if (requested && TRANSLATIONS[requested.slice(0, 2).toLowerCase()]) {
-          return requested.slice(0, 2).toLowerCase();
+        const requested = (urlParams.get("lang") || "").trim().slice(0, 2).toLowerCase();
+        if (requested) {
+          return TRANSLATIONS[requested] ? requested : DEFAULT_LANGUAGE;
         }
-        return (navigator.language || "en").slice(0, 2).toLowerCase();
+        return (navigator.language || DEFAULT_LANGUAGE).slice(0, 2).toLowerCase();
       }
 
       const language = resolveLanguage();
