@@ -88,7 +88,17 @@
       const WINDOW_VERTICAL_MARGIN_PX = 32;
       const WINDOW_RESIZE_FALLBACK_MS = 150;
 
-      const language = (navigator.language || "en").slice(0, 2).toLowerCase();
+      const urlParams = new URLSearchParams(window.location.search);
+
+      function resolveLanguage() {
+        const requested = urlParams.get("lang");
+        if (requested && TRANSLATIONS[requested.slice(0, 2).toLowerCase()]) {
+          return requested.slice(0, 2).toLowerCase();
+        }
+        return (navigator.language || "en").slice(0, 2).toLowerCase();
+      }
+
+      const language = resolveLanguage();
       const texts = TRANSLATIONS[language] || TRANSLATIONS.en;
 
       function resizeWindowToContentHeight(container, width, chromeHeight) {
@@ -108,7 +118,8 @@
           const chromeWidth = window.outerWidth - window.innerWidth;
           const chromeHeight = window.outerHeight - window.innerHeight;
           const width = Math.min(WINDOW_CONTENT_WIDTH_PX + chromeWidth, screen.availWidth);
-          const applyHeight = () => resizeWindowToContentHeight(container, width, chromeHeight);
+          const applyHeight = () =>
+            resizeWindowToContentHeight(container, width, chromeHeight);
           window.resizeTo(width, window.outerHeight);
           window.addEventListener("resize", applyHeight, { once: true });
           setTimeout(applyHeight, WINDOW_RESIZE_FALLBACK_MS);
@@ -135,7 +146,6 @@
       document.getElementById("failure-close").textContent = texts.close;
       renderLines(document.getElementById("success-notice"), texts.notice);
 
-      const urlParams = new URLSearchParams(window.location.search);
       const googleLinked = urlParams.get("google_linked") === "success";
       const microsoftLinked = urlParams.get("microsoft_linked") === "success";
       const missingContactsScope = urlParams.get("error") === MISSING_CONTACTS_SCOPE_ERROR;
