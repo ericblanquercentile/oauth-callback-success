@@ -60,6 +60,10 @@
             "If you use the myIstra Desktop application (multi),",
             "quit it and start it again so that the account is taken into account.",
           ],
+          missingContactsScope: [
+            "Access to your contacts was not granted.",
+            "Sign in again and tick the contacts permission.",
+          ],
         },
         fr: {
           title: "Retour d'authentification",
@@ -70,11 +74,29 @@
             "Si vous utilisez l'application myIstra Desktop (multi),",
             "quittez-la puis relancez-la pour que le compte soit pris en compte.",
           ],
+          missingContactsScope: [
+            "L'accès à vos contacts n'a pas été autorisé.",
+            "Relancez la connexion et cochez la permission contacts.",
+          ],
         },
       };
 
+      const MISSING_CONTACTS_SCOPE_ERROR = "missing_contacts_scope";
+      const CLOSE_DELAY_MS = 2000;
+      const CLOSE_DELAY_WITH_MESSAGE_MS = 8000;
+
       const language = (navigator.language || "en").slice(0, 2).toLowerCase();
       const texts = TRANSLATIONS[language] || TRANSLATIONS.en;
+
+      function renderLines(element, lines) {
+        element.textContent = "";
+        lines.forEach((line, index) => {
+          if (index > 0) {
+            element.appendChild(document.createElement("br"));
+          }
+          element.appendChild(document.createTextNode(line));
+        });
+      }
 
       document.documentElement.lang = TRANSLATIONS[language] ? language : "en";
       document.title = texts.title;
@@ -82,17 +104,12 @@
       document.getElementById("failure-title").textContent = texts.failure;
       document.getElementById("success-close").textContent = texts.close;
       document.getElementById("failure-close").textContent = texts.close;
-      const noticeElement = document.getElementById("success-notice");
-      texts.notice.forEach((line, index) => {
-        if (index > 0) {
-          noticeElement.appendChild(document.createElement("br"));
-        }
-        noticeElement.appendChild(document.createTextNode(line));
-      });
+      renderLines(document.getElementById("success-notice"), texts.notice);
 
       const urlParams = new URLSearchParams(window.location.search);
       const googleLinked = urlParams.get("google_linked") === "success";
       const microsoftLinked = urlParams.get("microsoft_linked") === "success";
+      const missingContactsScope = urlParams.get("error") === MISSING_CONTACTS_SCOPE_ERROR;
 
       if (googleLinked || microsoftLinked) {
         if (window.opener && !window.opener.closed) {
@@ -106,11 +123,14 @@
           window.close();
         }, 1000);
       } else {
+        if (missingContactsScope) {
+          renderLines(document.getElementById("failure-title"), texts.missingContactsScope);
+        }
         document.getElementById("success-container").classList.add("hidden");
         document.getElementById("failure-container").classList.remove("hidden");
         setTimeout(() => {
           window.close();
-        }, 2000);
+        }, missingContactsScope ? CLOSE_DELAY_WITH_MESSAGE_MS : CLOSE_DELAY_MS);
       }
     </script>
   </body>
